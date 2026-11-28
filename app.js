@@ -1,101 +1,47 @@
-// Audio Synthesizer using Web Audio API
-const SoundEffects = {
-  ctx: null,
-
-  init() {
-    try {
-      if (!this.ctx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          this.ctx = new AudioContextClass();
-        }
-      }
-      if (this.ctx && this.ctx.state === "suspended") {
-        this.ctx.resume().catch(() => {});
-      }
-    } catch (e) {
-      console.warn("SoundEffects init error:", e);
-    }
-  },
-
-  playSubmit() {
-    this.init();
-    if (!this.ctx) return;
-
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(440, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.08);
-
-      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.12);
-    } catch (e) {}
-  },
-
-  playComplete() {
-    this.init();
-    if (!this.ctx) return;
-
-    try {
-      const time = this.ctx.currentTime;
-      [523.25, 659.25, 783.99].forEach((freq, index) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, time + index * 0.08);
-
-        gain.gain.setValueAtTime(0, time + index * 0.08);
-        gain.gain.linearRampToValueAtTime(0.08, time + index * 0.08 + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + index * 0.08 + 0.8);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(time + index * 0.08);
-        osc.stop(time + index * 0.08 + 0.85);
-      });
-    } catch (e) {}
-  }
-};
-
-// Fallback seed dictionary
-const FALLBACK_NOUNS = [
-  "bridge", "candle", "forest", "window", "compass", "river", "pocket", "thunder",
-  "mirror", "garden", "ladder", "cloud", "key", "island", "blanket", "clock",
-  "mountain", "bottle", "shadow", "door", "feather", "ocean", "chair", "moon",
-  "anchor", "beacon", "canyon", "desert", "echo", "flame", "glacier", "harbor",
-  "horizon", "jungle", "lantern", "meadow", "nebula", "oasis", "planet", "quasar",
-  "temple", "valley", "voyage", "whisper", "zenith", "crystal", "prism", "summit"
+const DEFAULT_NOUNS = [
+  "bridge",
+  "candle",
+  "forest",
+  "window",
+  "compass",
+  "river",
+  "pocket",
+  "thunder",
+  "mirror",
+  "garden",
+  "ladder",
+  "cloud",
+  "key",
+  "island",
+  "blanket",
+  "clock",
+  "mountain",
+  "bottle",
+  "shadow",
+  "door",
+  "feather",
+  "ocean",
+  "chair",
+  "moon",
 ];
 
-// Main App Controller
 const App = {
   state: {
-    screen: "setup", // "setup" | "active" | "complete"
     duration: 30,
     nounCount: 1,
     timeLeft: 30,
-    round: 1,
     nouns: [],
+    round: 1,
+    screen: "setup", // "setup" | "active" | "complete"
     nounsPool: [],
     timerId: null,
-    hasPlayedZeroChime: false
+    isLoading: false,
   },
 
   async init() {
-    // 1. Load initial cache or fallback
+    // 1. Initialize noun pool from local storage or defaults
     try {
-      const cached = localStorage.getItem("fagym_nouns_cache") || localStorage.getItem("aetherflow_nouns_cache_v2");
+      const cached = localStorage.getItem("fagym_nouns_cache");
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -105,47 +51,47 @@ const App = {
     } catch (e) {}
 
     if (this.state.nounsPool.length === 0) {
-      this.state.nounsPool = [...FALLBACK_NOUNS];
+      this.state.nounsPool = [...DEFAULT_NOUNS];
     }
 
-    // 2. Fetch full 5,287-word dictionary in background
+    // 2. Fetch full 5,287 nouns in background
     this.syncNouns();
 
-    // 3. Bind UI elements
+    // 3. Bind UI events
     this.bindEvents();
 
-    // 4. Initial screen view
+    // 4. Initial view
     this.setScreen("setup");
   },
 
   async syncNouns() {
     try {
-      const response = await fetch("/api/nouns");
-      if (!response.ok) return;
+      const res = await fetch("/api/nouns");
+      if (!res.ok) return;
 
-      const data = await response.json();
+      const data = await res.json();
       if (Array.isArray(data)) {
         const words = data
-          .map(row => (typeof row === "string" ? row : row.word ? row.word.trim() : ""))
-          .filter(w => w.length > 2 && /^[a-zA-Z]+(?:[\s-][a-zA-Z]+)*$/.test(w))
-          .map(w => w.toLowerCase());
+          .map((item) => (typeof item === "string" ? item : item.word ? item.word.trim() : ""))
+          .filter((w) => w && w.length > 2)
+          .map((w) => w.toLowerCase());
 
-        const uniqueWords = [...new Set(words)];
-        if (uniqueWords.length > 0) {
-          this.state.nounsPool = uniqueWords;
+        const unique = [...new Set(words)];
+        if (unique.length > 0) {
+          this.state.nounsPool = unique;
           try {
-            localStorage.setItem("fagym_nouns_cache", JSON.stringify(uniqueWords));
+            localStorage.setItem("fagym_nouns_cache", JSON.stringify(unique));
           } catch (e) {}
         }
       }
     } catch (err) {
-      console.warn("Background nouns sync note:", err.message);
+      console.warn("Nouns sync info:", err.message);
     }
   },
 
   getNouns(count, previous = []) {
-    const pool = this.state.nounsPool.length > 0 ? this.state.nounsPool : FALLBACK_NOUNS;
-    const available = pool.filter(noun => !previous.includes(noun));
+    const pool = this.state.nounsPool.length > 0 ? this.state.nounsPool : DEFAULT_NOUNS;
+    const available = pool.filter((noun) => !previous.includes(noun));
     const source = available.length >= count ? available : pool;
 
     return [...source]
@@ -179,7 +125,7 @@ const App = {
     }
 
     if (againBtn) {
-      againBtn.addEventListener("click", () => this.again());
+      againBtn.addEventListener("click", () => this.setScreen("setup"));
     }
 
     if (timeSelect) {
@@ -196,15 +142,9 @@ const App = {
       this.state.nounCount = Number(nounsSelect.value) || 1;
     }
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts: Space or Right Arrow for next, Escape for finish
     window.addEventListener("keydown", (e) => {
-      // Ignore if user is interacting with form controls directly
-      if (e.target && ["SELECT", "INPUT", "TEXTAREA"].includes(e.target.tagName)) {
-        if (e.key === "Escape") {
-          e.target.blur();
-        }
-        return;
-      }
+      if (e.target && ["SELECT", "INPUT"].includes(e.target.tagName)) return;
 
       if (e.key === " " || e.key === "ArrowRight") {
         if (this.state.screen === "active") {
@@ -218,7 +158,7 @@ const App = {
         } else if (this.state.screen === "active") {
           this.next();
         } else if (this.state.screen === "complete") {
-          this.again();
+          this.setScreen("setup");
         }
       } else if (e.key === "Escape") {
         e.preventDefault();
@@ -237,14 +177,13 @@ const App = {
     if (timeSelect) this.state.duration = Number(timeSelect.value) || 30;
     if (nounsSelect) this.state.nounCount = Number(nounsSelect.value) || 1;
 
-    this.state.round = 1;
-    this.state.timeLeft = this.state.duration;
     this.state.nouns = this.getNouns(this.state.nounCount);
+    this.state.timeLeft = this.state.duration;
+    this.state.round = 1;
 
     this.setScreen("active");
-    this.renderActiveDrill();
+    this.renderDrill();
     this.startTimer();
-    SoundEffects.playSubmit();
   },
 
   next() {
@@ -252,9 +191,8 @@ const App = {
     this.state.timeLeft = this.state.duration;
     this.state.round += 1;
 
-    this.renderActiveDrill();
+    this.renderDrill();
     this.startTimer();
-    SoundEffects.playSubmit();
   },
 
   finish() {
@@ -263,19 +201,12 @@ const App = {
     if (completeSummary) {
       completeSummary.textContent = `complete. ${this.state.round} rounds.`;
     }
-
     this.setScreen("complete");
-    SoundEffects.playComplete();
   },
 
-  again() {
-    this.clearTimer();
-    this.setScreen("setup");
-  },
-
-  setScreen(screenName) {
-    this.state.screen = screenName;
-    if (screenName !== "active") {
+  setScreen(screen) {
+    this.state.screen = screen;
+    if (screen !== "active") {
       this.clearTimer();
     }
 
@@ -283,12 +214,12 @@ const App = {
     const activeEl = document.getElementById("screen-active");
     const completeEl = document.getElementById("screen-complete");
 
-    if (setupEl) setupEl.classList.toggle("hidden", screenName !== "setup");
-    if (activeEl) activeEl.classList.toggle("hidden", screenName !== "active");
-    if (completeEl) completeEl.classList.toggle("hidden", screenName !== "complete");
+    if (setupEl) setupEl.classList.toggle("hidden", screen !== "setup");
+    if (activeEl) activeEl.classList.toggle("hidden", screen !== "active");
+    if (completeEl) completeEl.classList.toggle("hidden", screen !== "complete");
   },
 
-  renderActiveDrill() {
+  renderDrill() {
     const roundIndicator = document.getElementById("round-indicator");
     const timerDisplay = document.getElementById("timer-display");
     const nounList = document.getElementById("noun-list");
@@ -298,37 +229,23 @@ const App = {
     }
 
     if (timerDisplay) {
-      timerDisplay.classList.remove("timer-warning");
       timerDisplay.textContent = this.formatTime(this.state.timeLeft);
     }
 
     if (nounList) {
-      nounList.innerHTML = this.state.nouns
-        .map(noun => `<span>${noun}</span>`)
-        .join("");
+      nounList.innerHTML = this.state.nouns.map((noun) => `<span>${noun}</span>`).join("");
     }
   },
 
   startTimer() {
     this.clearTimer();
-    this.state.hasPlayedZeroChime = false;
 
     this.state.timerId = window.setInterval(() => {
       this.state.timeLeft = Math.max(0, this.state.timeLeft - 1);
-      
+
       const timerDisplay = document.getElementById("timer-display");
       if (timerDisplay) {
         timerDisplay.textContent = this.formatTime(this.state.timeLeft);
-
-        if (this.state.timeLeft === 0) {
-          timerDisplay.classList.add("timer-warning");
-          if (!this.state.hasPlayedZeroChime) {
-            this.state.hasPlayedZeroChime = true;
-            SoundEffects.playComplete();
-          }
-        } else {
-          timerDisplay.classList.remove("timer-warning");
-        }
       }
     }, 1000);
   },
@@ -344,10 +261,9 @@ const App = {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
-  }
+  },
 };
 
-// Initialize on DOMContentLoaded
 document.addEventListener("DOMContentLoaded", () => {
   App.init();
 });

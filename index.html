@@ -3,20 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <meta name="description" content="Free Association Gym: Train your brain to think fast with minimalist verbal agility drills.">
+  <meta name="description" content="Free Association Gym">
   <!-- PWA & Apple Integration -->
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Free Association Gym">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#F6F3EB">
+  <meta name="theme-color" content="#ffffff">
   
   <title>Free Association Gym</title>
-  <!-- App Stylesheet (Synchronous in head for 0ms style paint) -->
-  <link rel="stylesheet" href="style.css?v=62">
-  <!-- Local Fonts (Non-blocking so system fonts display instantly) -->
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=50" media="print" onload="this.media='all'">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=70">
 
   <!-- Vercel Web Analytics -->
   <script>
@@ -25,21 +23,16 @@
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <!-- Ambient background glow elements -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <div class="ambient-glow glow-3"></div>
-
   <main class="page-shell">
     <header>
-      <button class="logo" id="logo-btn" aria-label="Free Association Gym">
+      <button class="logo" id="logo-btn" type="button">
         <span class="logo-free">free</span>
         <span class="logo-association">association</span>
         <span class="logo-gym">gym</span>
       </button>
     </header>
 
-    <!-- Screen 1: Setup / Settings -->
+    <!-- Screen: Setup -->
     <div class="settings" id="screen-setup">
       <div class="form-row">
         <label for="time">time</label>
@@ -63,49 +56,36 @@
         </select>
       </div>
 
-      <button class="action start-action" id="start-btn">start</button>
+      <button class="action" id="start-btn" type="button">start</button>
+      <span class="status hidden" id="status-msg"></span>
     </div>
 
-    <!-- Screen 2: Active Drill -->
-    <div class="active-screen hidden" id="screen-active">
+    <!-- Screen: Active -->
+    <div class="hidden" id="screen-active">
       <div class="round-meta">
         <span id="round-indicator">round 1</span>
         <strong id="timer-display">0:30</strong>
       </div>
 
       <div class="noun-list" id="noun-list">
-        <!-- Dynamic nouns populated here -->
+        <!-- Nouns rendered dynamically -->
       </div>
 
       <div class="actions">
-        <button class="action next-action" id="next-btn">next</button>
-        <button class="action finish-action" id="finish-btn">finish</button>
+        <button class="action" id="next-btn" type="button">next</button>
+        <button class="action" id="finish-btn" type="button">finish</button>
       </div>
+      <span class="status hidden" id="status-active-msg"></span>
     </div>
 
-    <!-- Screen 3: Complete / Summary -->
+    <!-- Screen: Complete -->
     <div class="complete hidden" id="screen-complete">
       <span id="complete-summary">complete. 1 rounds.</span>
-      <button class="action again-action" id="again-btn">again</button>
+      <button class="action" id="again-btn" type="button">again</button>
     </div>
   </main>
 
-  <!-- App Logic script -->
-  <script src="app.js?v=62"></script>
-  <!-- Force unregister any legacy service workers and clear cache storage -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(registrations => {
-        for (let registration of registrations) {
-          registration.unregister();
-        }
-      });
-      if (window.caches) {
-        caches.keys().then(names => {
-          for (let name of names) caches.delete(name);
-        });
-      }
-    }
-  </script>
+  <!-- App Script -->
+  <script src="app.js?v=70"></script>
 </body>
 </html>
