@@ -2,6 +2,15 @@ const SUPABASE_URL = 'https://diryaljjfcucuvzyelvk.supabase.co/rest/v1/nouns';
 const SUPABASE_KEY = 'sb_publishable_puw8xu-OwPWKAtVgaWpiTg_CjOO93lF';
 
 export default async function handler(req, res) {
+  // Allow cross-origin requests from Figma, local dev, or other frontends
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range');
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
+  }
+
   const headers = {
     'apikey': SUPABASE_KEY,
     'Authorization': `Bearer ${SUPABASE_KEY}`
