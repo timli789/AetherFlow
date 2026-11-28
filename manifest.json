@@ -1,7 +1,7 @@
 {
-  "name": "AetherFlow",
-  "short_name": "AetherFlow",
-  "description": "Train your brain to think fast with rapid verbal drills.",
+  "name": "Free Association Gym",
+  "short_name": "FA Gym",
+  "description": "Free Association Gym - Train your brain to think fast.",
   "start_url": "index.html",
   "display": "standalone",
   "orientation": "portrait",
