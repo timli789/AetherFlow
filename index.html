@@ -70,7 +70,6 @@
     <!-- Screen: Active -->
     <div class="hidden" id="screen-active">
       <div class="round-meta">
-        <span id="round-indicator">round 1</span>
         <strong id="timer-display">0:30</strong>
       </div>
 
@@ -79,8 +78,29 @@
       </div>
 
       <div class="actions">
-        <button class="action" id="next-btn" type="button">next</button>
-        <button class="action" id="finish-btn" type="button">finish</button>
+        <button class="action" id="back-btn" type="button" disabled title="Previous noun (Reverse)" aria-label="Previous noun">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <polygon points="8,3 8,13 1,8" />
+            <polygon points="15,3 15,13 8,8" />
+          </svg>
+        </button>
+        <button class="action" id="pause-btn" type="button" title="Pause timer" aria-label="Pause timer">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="2.5" width="3.5" height="11" />
+            <rect x="9.5" y="2.5" width="3.5" height="11" />
+          </svg>
+        </button>
+        <button class="action" id="finish-btn" type="button" title="Finish session (Stop)" aria-label="Finish session">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="10" height="10" />
+          </svg>
+        </button>
+        <button class="action" id="next-btn" type="button" title="Next noun (Fast forward)" aria-label="Next noun">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <polygon points="1,3 8,8 1,13" />
+            <polygon points="8,3 15,8 8,13" />
+          </svg>
+        </button>
       </div>
       <span class="status hidden" id="status-active-msg"></span>
     </div>
