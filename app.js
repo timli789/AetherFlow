@@ -387,8 +387,15 @@ const App = {
     this.clearTimer();
 
     this.state.timerId = window.setInterval(() => {
-      this.state.timeLeft = Math.max(0, this.state.timeLeft - 1);
-      this.updateTimerDisplay();
+      if (this.state.timeLeft > 1) {
+        this.state.timeLeft -= 1;
+        this.updateTimerDisplay();
+      } else {
+        // Timer ran out: automatically advance to a new session
+        this.state.timeLeft = 0;
+        this.updateTimerDisplay();
+        this.next();
+      }
     }, 1000);
   },
 
