@@ -147,6 +147,7 @@ const App = {
     const nextBtn = document.getElementById("next-btn");
     const pauseBtn = document.getElementById("pause-btn");
     const timerDisplay = document.getElementById("timer-display");
+    const timerWidget = document.getElementById("timer-widget");
     const finishBtn = document.getElementById("finish-btn");
     const timeSelect = document.getElementById("time");
     const nounsSelect = document.getElementById("nouns");
@@ -173,6 +174,10 @@ const App = {
 
     if (timerDisplay) {
       timerDisplay.addEventListener("click", () => this.togglePause());
+    }
+
+    if (timerWidget) {
+      timerWidget.addEventListener("click", () => this.togglePause());
     }
 
     if (finishBtn) {
@@ -315,11 +320,15 @@ const App = {
       pauseBtn.setAttribute("title", this.state.isPaused ? "Play timer" : "Pause timer");
     }
 
-    // 3. Timer visual state
+    // 3. Timer visual state & circular countdown widget
     const timerDisplay = document.getElementById("timer-display");
+    const timerWidget = document.getElementById("timer-widget");
+    if (timerWidget) {
+      timerWidget.classList.toggle("paused", this.state.isPaused);
+      timerWidget.setAttribute("title", this.state.isPaused ? "Click to continue timer" : "Click to pause timer");
+    }
     if (timerDisplay) {
       timerDisplay.classList.toggle("paused", this.state.isPaused);
-      timerDisplay.setAttribute("title", this.state.isPaused ? "Click to continue timer" : "Click to pause timer");
     }
   },
 
@@ -356,6 +365,21 @@ const App = {
     const timerDisplay = document.getElementById("timer-display");
     if (timerDisplay) {
       timerDisplay.textContent = this.formatTime(this.state.timeLeft);
+    }
+
+    // Circular countdown progress
+    const progressRing = document.getElementById("timer-ring-progress");
+    const timerWidget = document.getElementById("timer-widget");
+    if (progressRing) {
+      const circumference = 125.66; // 2 * Math.PI * 20
+      const totalDuration = this.state.duration || 30;
+      const percentLeft = Math.max(0, Math.min(1, this.state.timeLeft / totalDuration));
+      const offset = circumference * (1 - percentLeft);
+      progressRing.style.strokeDashoffset = offset;
+    }
+
+    if (timerWidget) {
+      timerWidget.classList.toggle("warning", this.state.timeLeft <= 5 && !this.state.isPaused);
     }
   },
 
