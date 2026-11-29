@@ -25,6 +25,14 @@ const DEFAULT_NOUNS = [
   "moon",
 ];
 
+const ICONS = {
+  reverse: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="8,3 8,13 1,8" /><polygon points="15,3 15,13 8,8" /></svg>`,
+  pause: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" /><rect x="9.5" y="2.5" width="3.5" height="11" /></svg>`,
+  play: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="4,2.5 13.5,8 4,13.5" /></svg>`,
+  stop: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="10" height="10" /></svg>`,
+  fastForward: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="1,3 8,8 1,13" /><polygon points="8,3 15,8 8,13" /></svg>`,
+};
+
 const App = {
   state: {
     duration: 30,
@@ -265,17 +273,21 @@ const App = {
   },
 
   updateControls() {
-    // 1. Back button visibility: show if there are previous words (historyIndex > 0)
+    // 1. Back button: ALWAYS present, but non-functional (disabled) on first round (historyIndex <= 0)
     const backBtn = document.getElementById("back-btn");
     if (backBtn) {
-      backBtn.classList.toggle("hidden", this.state.historyIndex <= 0);
+      const isDisabled = this.state.historyIndex <= 0;
+      backBtn.disabled = isDisabled;
+      backBtn.setAttribute("aria-disabled", isDisabled ? "true" : "false");
+      backBtn.setAttribute("title", isDisabled ? "No previous noun" : "Previous noun (Reverse)");
     }
 
-    // 2. Pause/play button text
+    // 2. Pause/play button icon and state
     const pauseBtn = document.getElementById("pause-btn");
     if (pauseBtn) {
-      pauseBtn.textContent = this.state.isPaused ? "play" : "pause";
+      pauseBtn.innerHTML = this.state.isPaused ? ICONS.play : ICONS.pause;
       pauseBtn.setAttribute("aria-label", this.state.isPaused ? "Play timer" : "Pause timer");
+      pauseBtn.setAttribute("title", this.state.isPaused ? "Play timer" : "Pause timer");
     }
 
     // 3. Timer visual state

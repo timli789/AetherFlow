@@ -114,17 +114,27 @@ select {
 }
 
 .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid #000000;
   border-radius: 0;
   background: #ffffff;
   box-shadow: 3px 3px 0 #000000;
-  padding: 5px 16px 4px;
+  padding: 6px 14px;
+  min-width: 44px;
+  height: 28px;
   font-family: "Courier New", Courier, monospace;
   font-size: 12px;
   font-weight: bold;
   text-transform: lowercase;
   cursor: pointer;
   outline: none;
+}
+
+.action svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .action:hover,
@@ -139,8 +149,11 @@ select {
 }
 
 .action:disabled {
-  cursor: wait;
-  opacity: 0.5;
+  cursor: not-allowed;
+  opacity: 0.35;
+  box-shadow: 1px 1px 0 #000000;
+  transform: none;
+  pointer-events: none;
 }
 
 .status {
@@ -150,7 +163,7 @@ select {
 
 .round-meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
 }
 
