@@ -200,12 +200,6 @@ select {
   gap: 8px;
 }
 
-.complete {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
 .hidden {
   display: none !important;
 }
