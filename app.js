@@ -148,7 +148,6 @@ const App = {
     const pauseBtn = document.getElementById("pause-btn");
     const timerDisplay = document.getElementById("timer-display");
     const finishBtn = document.getElementById("finish-btn");
-    const againBtn = document.getElementById("again-btn");
     const timeSelect = document.getElementById("time");
     const nounsSelect = document.getElementById("nouns");
 
@@ -178,10 +177,6 @@ const App = {
 
     if (finishBtn) {
       finishBtn.addEventListener("click", () => this.finish());
-    }
-
-    if (againBtn) {
-      againBtn.addEventListener("click", () => this.setScreen("setup"));
     }
 
     if (timeSelect) {
@@ -223,16 +218,10 @@ const App = {
           this.start();
         } else if (this.state.screen === "active") {
           this.next();
-        } else if (this.state.screen === "complete") {
-          this.setScreen("setup");
         }
       } else if (e.key === "Escape") {
         e.preventDefault();
-        if (this.state.screen === "active") {
-          this.finish();
-        } else {
-          this.setScreen("setup");
-        }
+        this.finish();
       }
     });
   },
@@ -337,12 +326,7 @@ const App = {
   finish() {
     this.clearTimer();
     this.state.isPaused = false;
-    const completeSummary = document.getElementById("complete-summary");
-    if (completeSummary) {
-      const roundsCount = this.state.history.length || 1;
-      completeSummary.textContent = `complete. ${roundsCount} rounds.`;
-    }
-    this.setScreen("complete");
+    this.setScreen("setup");
   },
 
   setScreen(screen) {
@@ -354,11 +338,9 @@ const App = {
 
     const setupEl = document.getElementById("screen-setup");
     const activeEl = document.getElementById("screen-active");
-    const completeEl = document.getElementById("screen-complete");
 
     if (setupEl) setupEl.classList.toggle("hidden", screen !== "setup");
     if (activeEl) activeEl.classList.toggle("hidden", screen !== "active");
-    if (completeEl) completeEl.classList.toggle("hidden", screen !== "complete");
   },
 
   renderDrill() {
