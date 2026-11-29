@@ -167,15 +167,63 @@ select {
   align-items: center;
 }
 
-.round-meta strong {
-  font-variant-numeric: tabular-nums;
+.timer-widget {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
   cursor: pointer;
   user-select: none;
+}
+
+.timer-ring-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  transform: rotate(-90deg);
+}
+
+.timer-ring-bg {
+  stroke: #e6e6e6;
+  stroke-width: 2.5;
+  fill: none;
+}
+
+.timer-ring-progress {
+  stroke: #000000;
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 125.66;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s ease-out, stroke 0.2s ease;
+}
+
+.timer-widget strong {
+  position: relative;
+  z-index: 1;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: #000000;
   transition: color 0.15s ease;
 }
 
-.round-meta strong.paused {
+.timer-widget.paused .timer-ring-progress {
+  stroke: #d00000;
+}
+
+.timer-widget.paused strong {
   color: #d00000;
+}
+
+.timer-widget.warning .timer-ring-progress {
+  stroke: #d00000;
 }
 
 .noun-list {

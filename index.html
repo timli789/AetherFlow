@@ -14,7 +14,7 @@
   
   <title>Free Association Gym</title>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=76">
+  <link rel="stylesheet" href="style.css?v=78">
 
   <!-- Vercel Web Analytics -->
   <script>
@@ -63,7 +63,13 @@
     <!-- Screen: Active -->
     <div class="hidden" id="screen-active">
       <div class="round-meta">
-        <strong id="timer-display">0:30</strong>
+        <div class="timer-widget" id="timer-widget" title="Click to pause or continue countdown" aria-label="Countdown timer">
+          <svg class="timer-ring-svg" width="48" height="48" viewBox="0 0 48 48">
+            <circle class="timer-ring-bg" cx="24" cy="24" r="20" stroke="#e6e6e6" stroke-width="2.5" fill="none" />
+            <circle id="timer-ring-progress" class="timer-ring-progress" cx="24" cy="24" r="20" stroke="#000000" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          </svg>
+          <strong id="timer-display">0:30</strong>
+        </div>
       </div>
 
       <div class="noun-list" id="noun-list">
@@ -100,6 +106,6 @@
   </main>
 
   <!-- App Script -->
-  <script src="app.js?v=76"></script>
+  <script src="app.js?v=78"></script>
 </body>
 </html>
