@@ -1,12 +1,12 @@
 {
-  "name": "AetherFlow",
-  "short_name": "AetherFlow",
-  "description": "Minimalist mental free association practice.",
+  "name": "Free Association Gym",
+  "short_name": "FA Gym",
+  "description": "Free Association Gym - Train your brain to think fast.",
   "start_url": "index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#F6F3EB",
+  "theme_color": "#F6F3EB",
   "status_bar": "black-translucent",
   "icons": [
     {
