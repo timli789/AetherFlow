@@ -31,7 +31,9 @@ const App = {
     nounCount: 1,
     timeLeft: 30,
     nouns: [],
-    round: 1,
+    history: [],
+    historyIndex: 0,
+    isPaused: false,
     screen: "setup", // "setup" | "active" | "complete"
     nounsPool: [],
     timerId: null,
@@ -102,7 +104,10 @@ const App = {
   bindEvents() {
     const logoBtn = document.getElementById("logo-btn");
     const startBtn = document.getElementById("start-btn");
+    const backBtn = document.getElementById("back-btn");
     const nextBtn = document.getElementById("next-btn");
+    const pauseBtn = document.getElementById("pause-btn");
+    const timerDisplay = document.getElementById("timer-display");
     const finishBtn = document.getElementById("finish-btn");
     const againBtn = document.getElementById("again-btn");
     const timeSelect = document.getElementById("time");
@@ -116,8 +121,20 @@ const App = {
       startBtn.addEventListener("click", () => this.start());
     }
 
+    if (backBtn) {
+      backBtn.addEventListener("click", () => this.back());
+    }
+
     if (nextBtn) {
       nextBtn.addEventListener("click", () => this.next());
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", () => this.togglePause());
+    }
+
+    if (timerDisplay) {
+      timerDisplay.addEventListener("click", () => this.togglePause());
     }
 
     if (finishBtn) {
@@ -142,7 +159,7 @@ const App = {
       this.state.nounCount = Number(nounsSelect.value) || 1;
     }
 
-    // Keyboard shortcuts: Space or Right Arrow for next, Escape for finish
+    // Keyboard shortcuts: Space or Right Arrow for next, Left Arrow for back, P for pause/play, Escape for finish
     window.addEventListener("keydown", (e) => {
       if (e.target && ["SELECT", "INPUT"].includes(e.target.tagName)) return;
 
@@ -150,6 +167,16 @@ const App = {
         if (this.state.screen === "active") {
           e.preventDefault();
           this.next();
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (this.state.screen === "active") {
+          e.preventDefault();
+          this.back();
+        }
+      } else if (e.key === "p" || e.key === "P") {
+        if (this.state.screen === "active") {
+          e.preventDefault();
+          this.togglePause();
         }
       } else if (e.key === "Enter") {
         e.preventDefault();
@@ -178,28 +205,94 @@ const App = {
     if (nounsSelect) this.state.nounCount = Number(nounsSelect.value) || 1;
 
     this.state.nouns = this.getNouns(this.state.nounCount);
+    this.state.history = [this.state.nouns];
+    this.state.historyIndex = 0;
     this.state.timeLeft = this.state.duration;
-    this.state.round = 1;
+    this.state.isPaused = false;
 
     this.setScreen("active");
     this.renderDrill();
+    this.updateControls();
     this.startTimer();
   },
 
   next() {
-    this.state.nouns = this.getNouns(this.state.nounCount, this.state.nouns);
-    this.state.timeLeft = this.state.duration;
-    this.state.round += 1;
+    if (this.state.historyIndex < this.state.history.length - 1) {
+      this.state.historyIndex += 1;
+      this.state.nouns = this.state.history[this.state.historyIndex];
+    } else {
+      const nextNouns = this.getNouns(this.state.nounCount, this.state.nouns);
+      this.state.history.push(nextNouns);
+      this.state.historyIndex = this.state.history.length - 1;
+      this.state.nouns = nextNouns;
+    }
 
+    this.state.timeLeft = this.state.duration;
     this.renderDrill();
-    this.startTimer();
+    this.updateControls();
+    if (!this.state.isPaused) {
+      this.startTimer();
+    } else {
+      this.updateTimerDisplay();
+    }
+  },
+
+  back() {
+    if (this.state.historyIndex <= 0) return;
+
+    this.state.historyIndex -= 1;
+    this.state.nouns = this.state.history[this.state.historyIndex];
+    this.state.timeLeft = this.state.duration;
+    this.renderDrill();
+    this.updateControls();
+    if (!this.state.isPaused) {
+      this.startTimer();
+    } else {
+      this.updateTimerDisplay();
+    }
+  },
+
+  togglePause() {
+    if (this.state.screen !== "active") return;
+
+    this.state.isPaused = !this.state.isPaused;
+    if (this.state.isPaused) {
+      this.clearTimer();
+    } else {
+      this.startTimer();
+    }
+    this.updateControls();
+  },
+
+  updateControls() {
+    // 1. Back button visibility: show if there are previous words (historyIndex > 0)
+    const backBtn = document.getElementById("back-btn");
+    if (backBtn) {
+      backBtn.classList.toggle("hidden", this.state.historyIndex <= 0);
+    }
+
+    // 2. Pause/play button text
+    const pauseBtn = document.getElementById("pause-btn");
+    if (pauseBtn) {
+      pauseBtn.textContent = this.state.isPaused ? "play" : "pause";
+      pauseBtn.setAttribute("aria-label", this.state.isPaused ? "Play timer" : "Pause timer");
+    }
+
+    // 3. Timer visual state
+    const timerDisplay = document.getElementById("timer-display");
+    if (timerDisplay) {
+      timerDisplay.classList.toggle("paused", this.state.isPaused);
+      timerDisplay.setAttribute("title", this.state.isPaused ? "Click to continue timer" : "Click to pause timer");
+    }
   },
 
   finish() {
     this.clearTimer();
+    this.state.isPaused = false;
     const completeSummary = document.getElementById("complete-summary");
     if (completeSummary) {
-      completeSummary.textContent = `complete. ${this.state.round} rounds.`;
+      const roundsCount = this.state.history.length || 1;
+      completeSummary.textContent = `complete. ${roundsCount} rounds.`;
     }
     this.setScreen("complete");
   },
@@ -208,6 +301,7 @@ const App = {
     this.state.screen = screen;
     if (screen !== "active") {
       this.clearTimer();
+      this.state.isPaused = false;
     }
 
     const setupEl = document.getElementById("screen-setup");
@@ -220,20 +314,18 @@ const App = {
   },
 
   renderDrill() {
-    const roundIndicator = document.getElementById("round-indicator");
-    const timerDisplay = document.getElementById("timer-display");
+    this.updateTimerDisplay();
+
     const nounList = document.getElementById("noun-list");
-
-    if (roundIndicator) {
-      roundIndicator.textContent = `round ${this.state.round}`;
-    }
-
-    if (timerDisplay) {
-      timerDisplay.textContent = this.formatTime(this.state.timeLeft);
-    }
-
     if (nounList) {
       nounList.innerHTML = this.state.nouns.map((noun) => `<span>${noun}</span>`).join("");
+    }
+  },
+
+  updateTimerDisplay() {
+    const timerDisplay = document.getElementById("timer-display");
+    if (timerDisplay) {
+      timerDisplay.textContent = this.formatTime(this.state.timeLeft);
     }
   },
 
@@ -242,11 +334,7 @@ const App = {
 
     this.state.timerId = window.setInterval(() => {
       this.state.timeLeft = Math.max(0, this.state.timeLeft - 1);
-
-      const timerDisplay = document.getElementById("timer-display");
-      if (timerDisplay) {
-        timerDisplay.textContent = this.formatTime(this.state.timeLeft);
-      }
+      this.updateTimerDisplay();
     }, 1000);
   },
 

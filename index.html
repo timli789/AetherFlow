@@ -14,7 +14,7 @@
   
   <title>Free Association Gym</title>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=70">
+  <link rel="stylesheet" href="style.css?v=72">
 
   <!-- Vercel Web Analytics -->
   <script>
@@ -63,7 +63,7 @@
     <!-- Screen: Active -->
     <div class="hidden" id="screen-active">
       <div class="round-meta">
-        <span id="round-indicator">round 1</span>
+        <button class="action" id="pause-btn" type="button">pause</button>
         <strong id="timer-display">0:30</strong>
       </div>
 
@@ -72,6 +72,7 @@
       </div>
 
       <div class="actions">
+        <button class="action hidden" id="back-btn" type="button">back</button>
         <button class="action" id="next-btn" type="button">next</button>
         <button class="action" id="finish-btn" type="button">finish</button>
       </div>
@@ -86,6 +87,6 @@
   </main>
 
   <!-- App Script -->
-  <script src="app.js?v=70"></script>
+  <script src="app.js?v=72"></script>
 </body>
 </html>

@@ -156,6 +156,13 @@ select {
 
 .round-meta strong {
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.round-meta strong.paused {
+  color: #d00000;
 }
 
 .noun-list {
