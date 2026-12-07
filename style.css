@@ -38,7 +38,7 @@ select {
   width: min(72vw, 680px);
   aspect-ratio: 1;
   transform: translate(-50%, -45%);
-  background: url("./assets/melting-dumbbell.jpg") center / contain no-repeat;
+  background: url("./assets/melting-dumbbell.png") center / contain no-repeat;
   content: "";
   opacity: 0.055;
   pointer-events: none;
