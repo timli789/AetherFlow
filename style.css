@@ -40,7 +40,7 @@ select {
   transform: translate(-50%, -45%);
   background: url("./assets/melting-dumbbell.png") center / contain no-repeat;
   content: "";
-  opacity: 0.055;
+  opacity: 0.12;
   pointer-events: none;
 }
 
