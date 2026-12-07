@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Silkscreen:wght@400;700&display=swap");
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -77,10 +77,10 @@ header {
 
 .logo-gym {
   color: #000000;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 22px;
+  font-family: "Silkscreen", "Courier New", monospace;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  letter-spacing: -1px;
 }
 
 .review-indicator {
